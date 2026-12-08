@@ -7,10 +7,10 @@ This repository contains R and Julia code used to generate the simulation and ap
 ### `simu/` contains subdirectories with scripts to reproduce the simulations. 
 
 #### `simu/finite dim/` contains scripts for the case of finite, fixed $d$. 
- The script `run-simu.R` will generate and save simulated p-values. Then run `plot.R` to generate the plots. The script `plot-pairwise.R` generates the pairwise plots for combined p-values.
+ The script `run-simu.R` will generate and save simulated p-values. Then run `plot.R` to generate the plots. The script `plot-pairwise.R` generates the pairwise plots for combined p-values. The script `utils.R` is a helper script containing necessary functions that are sourced into `run-simu.R`
 
 #### `simu/asymp dim/` contains scripts for the case of $d \to \infty$, simulated by large $d$.
-The script `asymp_detection.R` will generate and save the simulated p-values. Then run `plot-asymp-detection.R` to generate the plots.
+The script `asymp_detection.R` will generate and save the simulated independent p-values. Then run `plot-asymp-detection.R` to generate the plots. The script `detection_dependence.R` simulates dependent p-values, where the noise vector with Gaussian marginals is linked by a multivariate-t copula, and generates the plots for this case. The script `signal_power_and_ratio_plots.R` contains a helper function to plot all these plots.
 
 ### `nhanes/` contains code used to illustrate the Pareto combination test using NHANES data. 
 
