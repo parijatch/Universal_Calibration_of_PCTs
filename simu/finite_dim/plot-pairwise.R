@@ -6,7 +6,7 @@ library(data.table)
 # null ------
 plot.df <- run.simu.mvt(n=400, d=100, nu=1, rho=0.2, cor.type="exch", effect.size=0)
 plot.df <- plot.df[,c("pval.pareto", "pval.cauchy" ,"pval.cauchy.pos", "pval.frechet")]
-colnames(plot.df) <- c("Pareto", "Cauchy", "Cauchy+", "Fréchet")
+colnames(plot.df) <- c("Pareto", "Cauchy", "Cauchy+", "Tippett")
 
 fig.1 <- splom(~plot.df[,c(4,3,2,1)], 
       # 1. Force the aspect ratio of the panels to be square
@@ -33,7 +33,7 @@ print(fig.1)
 # alternative ------
 plot.df <- run.simu.mvt(n=400, d=100, nu=1, rho=0.2, cor.type="exch", effect.size=20)
 plot.df <- plot.df[,c("pval.pareto", "pval.cauchy" ,"pval.cauchy.pos", "pval.frechet")]
-colnames(plot.df) <- c("Pareto", "Cauchy", "Cauchy+", "Fréchet")
+colnames(plot.df) <- c("Pareto", "Cauchy", "Cauchy+", "Tippett")
 
 fig.2 <- splom(~plot.df[,c(4,3,2,1)], 
                # 1. Force the aspect ratio of the panels to be square

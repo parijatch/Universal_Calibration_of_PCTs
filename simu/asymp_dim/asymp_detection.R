@@ -20,6 +20,7 @@ SEED   <- as.integer(Sys.getenv("ASYMP_SEED", "20260902"))
 
 # chunking to manage memory
 chunk_size <- 1000
+stopifnot(N >= chunk_size, N %% chunk_size == 0)
 n_chunks   <- N / chunk_size
 
 outdir <- file.path(getwd(), "asymp_detect_data")
@@ -79,7 +80,7 @@ for (b in betas) {
   if (k <= 5) {
     r_max <- 1 + (k - 1) * 0.5     # beta <= 0.5: steps of 0.5
   } else {
-    r_max <- 2.0 + (k - 5)    # beta > 0.5: starts at 2.0, steps of 1
+    r_max <- 3.0 + (k - 5)    # beta > 0.5: starts at 3.0, steps of 1
   }
 
   rs_beta <- seq(0, r_max, length.out = r_res)

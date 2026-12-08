@@ -33,13 +33,13 @@ with_progress({
       Pareto = mean(pval.pareto < alpha.power),
       Cauchy = mean(pval.cauchy < alpha.power),
       `Cauchy+` = mean(pval.cauchy.pos < alpha.power),
-      Frechet = mean(pval.frechet < alpha.power),
+      `Tippett` = mean(pval.frechet < alpha.power),
       LRT = mean(pval.LRT < alpha.power),
       n = .N
     ), by = .(mu.type, num.ones, effect.size, d, nu, cor.type, rho)]
     
     .power.dt <- melt(.pow.summary, 
-                      measure.vars = c("Pareto", "Cauchy", "Cauchy+", "Frechet", "LRT"),
+                      measure.vars = c("Pareto", "Cauchy", "Cauchy+", "Tippett", "LRT"),
                       variable.name = "method", value.name = "power")
     
     # -- CALIBRATION SUMMARY--
@@ -52,7 +52,7 @@ with_progress({
           Pareto = mean(pval.pareto < .a),
           Cauchy = mean(pval.cauchy < .a),
           `Cauchy+` = mean(pval.cauchy.pos < .a),
-          Frechet = mean(pval.frechet < .a),
+          `Tippett` = mean(pval.frechet < .a),
           LRT = mean(pval.LRT < .a),
           alpha = .a,
           n = .N
@@ -62,7 +62,7 @@ with_progress({
       
       .calib.wide <- rbindlist(calib.alpha.list)
       .calib.dt <- melt(.calib.wide, 
-                        measure.vars = c("Pareto", "Cauchy", "Cauchy+", "Frechet", "LRT"),
+                        measure.vars = c("Pareto", "Cauchy", "Cauchy+", "Tippett", "LRT"),
                         variable.name = "method", value.name = "rej")
     }
     
@@ -90,7 +90,7 @@ calib.df[, cor.type := factor(cor.type)]
 calib.df[, d := factor(d)]
 calib.df[, nu := factor(nu)]
 calib.df[, rho := factor(rho)]
-calib.df[, method := factor(method, levels=c("Cauchy+", "Cauchy", "Frechet", "Pareto"))]
+calib.df[, method := factor(method, levels=c("Cauchy+", "Cauchy", "Tippett", "Pareto"))]
 
 log_x_scale <- list(log = 10, equispaced.log = FALSE)
 layout_calib <- c(length(unique(calib.df$nu)), length(unique(calib.df$rho)))
@@ -149,26 +149,26 @@ power.df[, rel.power := power / lrt_power]
 power.df[, nu := factor(nu)]
 power.df[, d := factor(d)]
 power.df[, rho := factor(rho)]
-power.df[, method := factor(as.character(method), levels=c( "Cauchy+", "Cauchy", "Frechet", "Pareto"))]
+power.df[, method := factor(as.character(method), levels=c( "Cauchy+", "Cauchy", "Tippett", "Pareto"))]
 
 default_rho <- sort(unique(power.df$rho))[1]
 # 
 # # --- Type A Plots  ---
- layout_pow_A <- c(length(unique(power.df$nu)), length(unique(power.df$d)))
- pow_theme<- list(
-   superpose.line=list(col=colors,lwd=2),
-   superpose.symbol = list(col = colors, fill = colors, 
-                           cex = 0.8, pch = shapes)
+layout_pow_A <- c(length(unique(power.df$nu)), length(unique(power.df$d)))
+pow_theme<- list(
+  superpose.line=list(col=colors,lwd=2),
+  superpose.symbol = list(col = colors, fill = colors, 
+                          cex = 0.8, pch = shapes)
 )
- 
- key.pow <- simpleKey(text = levels(power.df$method), lines = TRUE, points = TRUE)
- key.pow$text$col <- colors     
- key.pow$lines$col <- colors    
- key.pow$points$col <- colors   
- key.pow$points$fill <- colors
- key.pow$points$pch <- shapes
- key.pow$space <- "top"
- key.pow$columns <- length(levels(power.df$method))
+
+key.pow <- simpleKey(text = levels(power.df$method), lines = TRUE, points = TRUE)
+key.pow$text$col <- colors     
+key.pow$lines$col <- colors    
+key.pow$points$col <- colors   
+key.pow$points$fill <- colors
+key.pow$points$pch <- shapes
+key.pow$space <- "top"
+key.pow$columns <- length(levels(power.df$method))
 
 plot_power_A <- function(cor_val) {
   useOuterStrips(
@@ -221,59 +221,58 @@ print(fig.pow.autoreg.B)
 fig.pow.exch.B <- plot_power_B("exch")
 print(fig.pow.exch.B)
 
- # =====================================================================
- # Relative Power vs Pareto
- # =====================================================================
- 
-  power.A.df <- ratio.power.df[mu.type == "A" & effect.size > 0 & method != "LRT"]
+# =====================================================================
+# Relative Power vs Pareto
+# =====================================================================
 
- # If you want to drop Frechet, use the line below -- CAUTION!! - Plot parameters and dataframe factors need changing
- # when using the line below
-  #power.A.df <- ratio.power.df[mu.type == "A" & effect.size > 0 & method != "LRT" & method != "Frechet"]
+power.A.df <- ratio.power.df[mu.type == "A" & effect.size > 0 & method != "LRT"]
 
- pareto.df <- power.A.df[method == "Pareto", .(effect.size, d, nu, cor.type, rho, pareto_power = power)]
- 
- ratio.df <- merge(power.A.df[method != "Pareto"], pareto.df, 
-                   by = c("effect.size", "d", "nu", "cor.type", "rho"))
- 
- ratio.df[, rel.power.pareto := power / pareto_power]
- 
- ratio.df[, method := factor(as.character(method), levels=c("Cauchy+", "Cauchy","Frechet"))]
- ratio.df[, nu :=factor(nu)]
- ratio.df[,d:=factor(d)]
- key.ratio <- simpleKey(text = levels(ratio.df$method), lines = TRUE, points = TRUE)
- key.ratio$text$col <- colors[1:3]     
- key.ratio$lines$col <- colors[1:3]   
- key.ratio$points$col <- colors [1:3] 
- key.ratio$points$fill <- colors[1:3]
- key.ratio$points$pch <- shapes[1:3]
- key.ratio$space <- "top"
- key.ratio$columns <- length(levels(ratio.df$method))
- ratio_theme <- list(
-   superpose.line = list(col = colors[1:3], lwd = 2),
-   superpose.symbol=list(col=colors[1:3],fill=colors[1:3],cex=0.8, pch = shapes[1:3])
- )
- 
- # Plotting Function for the Ratio
- plot_ratio_A <- function(cor_val) {
-   useOuterStrips(
-     xyplot(rel.power.pareto ~ effect.size | nu + d, 
-            groups = method, 
-            data=ratio.df[cor.type==cor_val & rho==default_rho], 
-            abline=list(h=1, lty="dashed"),
-            layout=layout_pow_A, type=c("b","g"), 
-            par.settings = ratio_theme,
-            key=key.ratio,
-            xlab=TeX("Effect Size ($\\tau$)"), ylab="Power relative to Pareto",
-            ),
-     strip = strip.custom(strip.names = TRUE, var.name = TeX("$\\nu$"), sep = "="),
-     strip.left = strip.custom(strip.names = TRUE, var.name = TeX("$d$"), sep = "=")
-   )
- }
- 
- fig.ratio.autoreg.A <- plot_ratio_A("autoreg")
- print(fig.ratio.autoreg.A)
- 
- fig.ratio.exch.A <- plot_ratio_A("exch")
- print(fig.ratio.exch.A)
- 
+# If you want to drop Tippett, use the line below -- CAUTION!! - Plot parameters and dataframe factors need changing
+# when using the line below
+#power.A.df <- ratio.power.df[mu.type == "A" & effect.size > 0 & method != "LRT" & method != "Tippett"]
+
+pareto.df <- power.A.df[method == "Pareto", .(effect.size, d, nu, cor.type, rho, pareto_power = power)]
+
+ratio.df <- merge(power.A.df[method != "Pareto"], pareto.df, 
+                  by = c("effect.size", "d", "nu", "cor.type", "rho"))
+
+ratio.df[, rel.power.pareto := power / pareto_power]
+
+ratio.df[, method := factor(as.character(method), levels=c("Cauchy+", "Cauchy","Tippett"))]
+ratio.df[, nu :=factor(nu)]
+ratio.df[,d:=factor(d)]
+key.ratio <- simpleKey(text = levels(ratio.df$method), lines = TRUE, points = TRUE)
+key.ratio$text$col <- colors[1:3]     
+key.ratio$lines$col <- colors[1:3]   
+key.ratio$points$col <- colors [1:3] 
+key.ratio$points$fill <- colors[1:3]
+key.ratio$points$pch <- shapes[1:3]
+key.ratio$space <- "top"
+key.ratio$columns <- length(levels(ratio.df$method))
+ratio_theme <- list(
+  superpose.line = list(col = colors[1:3], lwd = 2),
+  superpose.symbol=list(col=colors[1:3],fill=colors[1:3],cex=0.8, pch = shapes[1:3])
+)
+
+# Plotting Function for the Ratio
+plot_ratio_A <- function(cor_val) {
+  useOuterStrips(
+    xyplot(rel.power.pareto ~ effect.size | nu + d, 
+           groups = method, 
+           data=ratio.df[cor.type==cor_val & rho==default_rho], 
+           abline=list(h=1, lty="dashed"),
+           layout=layout_pow_A, type=c("b","g"), 
+           par.settings = ratio_theme,
+           key=key.ratio,
+           xlab=TeX("Effect Size ($\\tau$)"), ylab="Power relative to Pareto",
+    ),
+    strip = strip.custom(strip.names = TRUE, var.name = TeX("$\\nu$"), sep = "="),
+    strip.left = strip.custom(strip.names = TRUE, var.name = TeX("$d$"), sep = "=")
+  )
+}
+
+fig.ratio.autoreg.A <- plot_ratio_A("autoreg")
+print(fig.ratio.autoreg.A)
+
+fig.ratio.exch.A <- plot_ratio_A("exch")
+print(fig.ratio.exch.A)
